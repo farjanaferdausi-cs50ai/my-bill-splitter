@@ -15,6 +15,28 @@ Sharing costs by hand is slow, and rounding can lose money: 100 split three ways
 - Balances and a short list of payments to settle up
 - Clear errors for empty, repeated or negative input
 
+## Architecture
+
+```mermaid
+flowchart TD
+    CLI[Command line: cli.py] --> EQ[split_equal]
+    API[Python code] --> EQ
+    API --> PC[split_by_percentage]
+    API --> BAL[balances]
+    API --> SET[settle_up]
+    SET --> BAL
+    BAL --> EQ
+    EQ --> CHECK{Input valid?}
+    CHECK -- No --> ERR[Clear error message]
+    CHECK -- Yes --> CENTS[Split in whole cents]
+```
+
+| File | Role |
+|---|---|
+| `splitter/core.py` | All the calculation logic |
+| `splitter/cli.py` | Equal split from the command line |
+| `tests/` | 12 pytest tests |
+
 ## Quick start
 
 ```bash
