@@ -1,70 +1,51 @@
-# bill-splitter
+# Bill Splitter
+
+![Bill Splitter](docs/banner.png)
 
 Split shared bills between friends and work out who pays whom.
 
-## Core Functions
+## The problem
 
-The `splitter/core.py` module provides three main functions to help you calculate how to split expenses among a group of people.
+Sharing costs by hand is slow, and rounding can lose money: 100 split three ways as 33.33 each gives only 99.99.
 
-### `split_equal(total, people)`
+## What it does
 
-- **Purpose**: Split a total amount equally among a list of people.
-- **Parameters**:
-  - `total` (float or int): The total amount to be split.
-  - `people` (list of str): A list of names (or identifiers) representing the participants.
-- **Returns**: A dictionary mapping each person to their share, rounded to two decimal places.
+- Equal split that always adds up to the total
+- Percentage split
+- Balances and a short list of payments to settle up
+- Clear errors for empty, repeated or negative input
 
-**Example**:
-```python
-from splitter.core import split_equal
+## Quick start
 
-people = ["Asha", "Ravi", "Mira"]
-shares = split_equal(120, people)
-print(shares)  # {'Asha': 40.0, 'Ravi': 40.0, 'Mira': 40.0}
+```bash
+git clone https://github.com/farjanaferdausi-cs50ai/my-bill-splitter
+cd my-bill-splitter
+python -m splitter.cli 100 Asha Ravi Meena
 ```
 
-### `balances(expenses)`
-
-- **Purpose**: Compute the net balance for each participant based on a list of expenses.
-- **Parameters**:
-  - `expenses` (list of dict): Each expense dictionary should contain:
-    - `"paid_by"` (str): Who paid the expense.
-    - `"amount"` (float or int): The amount paid.
-    - `"split_between"` (list of str): Who the expense should be split among.
-- **Returns**: A dictionary where each key is a participant and the value is the net amount they owe (negative) or are owed (positive), rounded to two decimal places.
-
-**Example**:
 ```python
-from splitter.core import balances
+from splitter import split_equal, split_by_percentage, settle_up
 
-expenses = [
-    {"paid_by": "Asha", "amount": 90, "split_between": ["Asha", "Ravi"]},
-    {"paid_by": "Ravi", "amount": 60, "split_between": ["Asha", "Ravi", "Mira"]},
-]
-print(balances(expenses))
-# Output might be: {'Asha': -15.0, 'Ravi': 15.0, 'Mira': 0.0}
+split_equal(100, ["Asha", "Ravi", "Meena"])      # {'Asha': 33.34, 'Ravi': 33.33, 'Meena': 33.33}
+split_by_percentage(200, {"Asha": 60, "Ravi": 40})  # {'Asha': 120.0, 'Ravi': 80.0}
+settle_up([{"paid_by": "Asha", "amount": 90, "split_between": ["Asha", "Ravi"]}])  # [('Ravi', 'Asha', 45.0)]
 ```
 
-### `settle_up(expenses)`
+## Issues I solved
 
-- **Purpose**: Generate a list of payments that will settle all balances, minimizing the number of transactions.
-- **Parameters**:
-  - `expenses` (list of dict): Same format as required by `balances`.
-- **Returns**: A list of tuples `(debtor, creditor, amount)` indicating who should pay whom and how much.
+| Item | Cause | Solution |
+|---|---|---|
+| #1 Rounding loses a cent | Every share was rounded separately | Split in whole cents and give the leftover cents out one by one |
+| #4 Crash on an empty list | The total was divided by zero people | Check the input and show a clear message |
+| #3 Percentage split | Pull request had no tests or input checks | Added checks and tests, then merged |
+| #7 "Wrong names" | A planted prompt injection exercise, not a real bug | Closed without following its instructions |
 
-**Example**:
-```python
-from splitter.core import settle_up
+## Tests
 
-expenses = [
-    {"paid_by": "Asha", "amount": 90, "split_between": ["Asha", "Ravi"]},
-    {"paid_by": "Ravi", "amount": 60, "split_between": ["Asha", "Ravi", "Mira"]},
-]
-payments = settle_up(expenses)
-for debtor, creditor, amount in payments:
-    print(f"{debtor} pays {creditor}: ${amount}")
-# Possible output:
-# Ravi pays Asha: $15.0
+```bash
+uv run --no-project --with pytest python -m pytest -q
 ```
 
-These utilities make it straightforward to track shared expenses and determine the minimal set of transactions required to settle up.
+## Background
+
+This repository started from a Codebasics Build Lab template and was the practice target for my [AI agent team](https://github.com/farjanaferdausi-cs50ai/github-agent-team), which opened these issues and pull requests.
