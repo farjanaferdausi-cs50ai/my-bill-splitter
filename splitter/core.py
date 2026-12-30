@@ -3,8 +3,16 @@ from collections import defaultdict
 
 
 def split_equal(total, people):
-    share = round(total / len(people), 2)
-    return {person: share for person in people}
+    """Split total equally. The shares always add up to the total, to the cent."""
+    if not people:
+        raise ValueError("Add at least one person to split the bill.")
+    if len(set(people)) != len(people):
+        raise ValueError("Each name can appear only once.")
+    if total < 0:
+        raise ValueError("The total cannot be negative.")
+    cents = round(total * 100)
+    base, extra = divmod(cents, len(people))
+    return {person: (base + (i < extra)) / 100 for i, person in enumerate(people)}
 
 
 def balances(expenses):
