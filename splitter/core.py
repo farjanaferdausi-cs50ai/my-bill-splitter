@@ -45,3 +45,24 @@ def settle_up(expenses):
         if gets[j][1] < 0.01:
             j += 1
     return payments
+
+
+def split_by_percentage(total, percentages):
+    """Split a total amount by given percentages.
+
+    Args:
+        total (float or int): The total amount to split.
+        percentages (dict): Mapping of person name to percentage (e.g., {'Asha': 50, 'Ravi': 30, 'Meena': 20}).
+
+    Returns:
+        dict: Mapping of person name to amount they owe, rounded to 2 decimal places.
+    """
+    # Calculate each share based on percentage
+    shares = {person: round(total * pct / 100, 2) for person, pct in percentages.items()}
+    # Adjust for any rounding discrepancy so that the sum matches the total
+    discrepancy = round(total - sum(shares.values()), 2)
+    if discrepancy != 0 and shares:
+        # Add the discrepancy to the first person in the dict
+        first_person = next(iter(shares))
+        shares[first_person] = round(shares[first_person] + discrepancy, 2)
+    return shares
