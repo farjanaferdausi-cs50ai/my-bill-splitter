@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.0
+- Added percentage split
+- Shares now always add up to the total (issue #1)
+- Empty, repeated or negative input now gives a clear error (issue #4)
+
 ## Unreleased
 - we are working on fair splits
 

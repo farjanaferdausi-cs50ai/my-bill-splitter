@@ -57,6 +57,10 @@ def split_by_percentage(total, percentages):
     Returns:
         dict: Mapping of person name to amount they owe, rounded to 2 decimal places.
     """
+    if not percentages or any(pct < 0 for pct in percentages.values()):
+        raise ValueError("Give each person a percentage of zero or more.")
+    if abs(sum(percentages.values()) - 100) > 0.01:
+        raise ValueError("Percentages must add up to 100.")
     # Calculate each share based on percentage
     shares = {person: round(total * pct / 100, 2) for person, pct in percentages.items()}
     # Adjust for any rounding discrepancy so that the sum matches the total
